@@ -222,6 +222,21 @@ async function loadTrainerReport(year,month) {
               👤 Профиль</button>
           </div>
         </div>`).join('')}
+      ${duties.length?`
+        <h4 style="margin-top:16px">🕐 Дежурства за месяц</h4>
+        ${duties.map(d=>{
+          const h = (new Date(d.end_time)-new Date(d.start_time))/3600000;
+          const rej = !!d.rejected_at;
+          return `<div class="history-item"${rej?' style="opacity:.6"':''}>
+            <div class="hi-main">
+              <span class="hi-client">${fmtDate(d.start_time)} · ${fmtTime(d.start_time)}–${fmtTime(d.end_time)}</span>
+              <span class="hi-cat" style="background:rgba(59,130,246,.15);color:#3b82f6">${h.toFixed(2)} ч</span>
+              ${rej?'<span style="font-size:11px;background:rgba(239,68,68,.15);color:#ef4444;padding:2px 8px;border-radius:8px">✗ отклонено</span>'
+                   :`<span class="hint">${fmt(Math.round(h*RATES.duty_per_hour))} сум</span>`}
+            </div>
+            <div class="hi-sub">${esc(d.branch||'')}${rej&&d.reject_reason?` · ❌ ${esc(d.reject_reason)}`:''}</div>
+          </div>`;
+        }).join('')}`:''}
       ${lateRequests.length?`
         <h4 style="margin-top:16px">⏰ Мои запросы на поздние тренировки</h4>
         ${lateRequests.map(r=>{
